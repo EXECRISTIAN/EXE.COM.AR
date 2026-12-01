@@ -249,7 +249,8 @@ def page(p, wa):
 
 def sitemap(products):
     """sitemap.xml: la portada y una página por producto (Google no lee lo que va después del #)"""
-    urls = [f"  <url><loc>{BASE}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"]
+    urls = [f"  <url><loc>{BASE}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+            f"  <url><loc>{BASE}vender.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"]
     for p in products:
         lm = (p.get("updated_at") or "")[:10]
         last = f"<lastmod>{lm}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", lm) else ""

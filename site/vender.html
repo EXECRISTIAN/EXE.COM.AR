@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- Seguridad: solo corre JavaScript propio del sitio. Si editás un script escrito dentro de este archivo, corré tools/csp.py --fix -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-LzNxremwgj+T/wdwFd/B7YByEb3QuVAGVHHZWHGJBDA='; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script src="assets/js/guard.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendé o permutá tu hardware | EXE</title>
+  <meta name="description" content="Ofrecele a EXE tus placas de video y componentes de PC: te los compramos o los permutamos por otros productos. Cargá tus artículos y te contactamos por WhatsApp o llamada.">
+  <link rel="canonical" href="https://exe.com.ar/vender.html">
+  <link rel="icon" href="assets/img/favicon.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
+  <!-- Tema guardado (claro/oscuro); sin valor = automático según el sistema. Va antes del CSS para que no parpadee. -->
+  <script>try{var t=localStorage.getItem("exe-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/panel.css">
+  <meta name="copyright" content="© 2026 EXE (exe.com.ar). Todos los derechos reservados.">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><img class="logo-light" src="assets/img/logo.png" alt="EXE" width="106" height="55"><img class="logo-dark" src="assets/img/logo-oscuro.png" alt="EXE" width="106" height="55"></a>
+      <nav class="nav" style="display:flex"><a href="index.html">← Volver a la tienda</a></nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-card sell-card reveal in">
+      <h1>Vendé o permutá tu hardware</h1>
+      <p class="sell-lead">¿Tenés placas de video u otros componentes que ya no usás? Cargalos acá: te los <b>compramos</b> o te los <b>permutamos</b> por productos de la tienda.</p>
+      <ol class="sell-steps">
+        <li>Cargá tus artículos con el precio que pedís por cada unidad.</li>
+        <li>Revisamos tu oferta.</li>
+        <li><b>Te contactamos por WhatsApp o llamada</b> para coordinar todo.</li>
+      </ol>
+
+      <!-- Sin sesión -->
+      <div id="sellGuest" hidden>
+        <p class="notice info">Para ofrecer tus productos necesitás una cuenta (es gratis y tarda un minuto).</p>
+        <div class="sell-actions"><a class="btn btn-primary" id="sellLogin" href="cuenta.html?next=vender.html">Ingresar o crear cuenta</a></div>
+      </div>
+      <p class="notice info" id="sellOffline" hidden>Esta sección todavía no está disponible. Escribinos por WhatsApp.</p>
+
+      <!-- Formulario -->
+      <form class="form" id="sellForm" hidden novalidate>
+        <fieldset class="sell-box">
+          <legend>¿Qué querés hacer?</legend>
+          <div class="sell-modes">
+            <label><input type="radio" name="mode" value="venta" checked> Vender</label>
+            <label><input type="radio" name="mode" value="permuta"> Permutar</label>
+            <label><input type="radio" name="mode" value="ambas"> Cualquiera de las dos</label>
+          </div>
+          <label class="field" id="wantsField" hidden>¿Qué te gustaría a cambio?<input name="wants" maxlength="500" placeholder="Ej: una RTX 4070, un procesador Ryzen 7…"></label>
+        </fieldset>
+
+        <div id="sellItems"></div>
+        <button type="button" class="btn btn-outline" id="addItem">+ Agregar otro artículo</button>
+
+        <label class="field">Descripción general (opcional)<textarea name="description" rows="3" maxlength="2000" placeholder="Contanos lo que quieras: de dónde vienen, si se venden juntos, si tenés facturas, etc."></textarea></label>
+
+        <fieldset class="sell-box">
+          <legend>Tus datos de contacto</legend>
+          <div class="sell-grid">
+            <label class="field">Nombre y apellido<input name="contact_name" maxlength="120" autocomplete="name" required></label>
+            <label class="field">Teléfono / WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ej: 11 2345-6789" required></label>
+            <label class="field">Localidad (opcional)<input name="city" maxlength="120" autocomplete="address-level2"></label>
+            <label class="field">¿Cómo preferís que te contactemos?<select name="contact_pref"><option value="whatsapp">WhatsApp</option><option value="llamada">Llamada</option><option value="cualquiera">Cualquiera</option></select></label>
+          </div>
+        </fieldset>
+
+        <p class="notice info sell-final">📞 <b>Al final de todo el proceso nos vamos a estar contactando con vos por WhatsApp o llamada</b> para ver los productos, acordar el precio y coordinar la entrega o la permuta.</p>
+        <p class="sell-total" id="sellTotal"></p>
+        <button class="btn btn-primary" id="sellSend">Enviar oferta</button>
+        <p class="notice" id="sellMsg" hidden></p>
+      </form>
+
+      <!-- Enviada -->
+      <div id="sellDone" hidden>
+        <p class="notice ok"><b>¡Listo, recibimos tu oferta!</b> Al final de todo el proceso nos vamos a estar contactando con vos por WhatsApp o llamada al <b id="doneTel"></b>.</p>
+        <div class="sell-actions"><button type="button" class="btn btn-outline" id="sellAgain">Ofrecer otra cosa</button><a class="btn btn-outline" href="index.html">Volver a la tienda</a></div>
+      </div>
+
+      <div id="myOffers"></div>
+    </div>
+  </main>
+
+  <template id="itemTpl">
+    <fieldset class="sell-box sell-item">
+      <legend>Artículo <span class="n"></span></legend>
+      <button type="button" class="sell-del" aria-label="Quitar este artículo" title="Quitar">✕</button>
+      <div class="sell-grid">
+        <label class="field">Tipo<select name="category">
+          <option>Placas de video</option><option>Procesadores</option><option>Motherboards</option><option>Memorias RAM</option>
+          <option>Discos / SSD</option><option>Fuentes</option><option>Gabinetes</option><option>Coolers</option>
+          <option>Monitores</option><option>PC armadas y consolas</option><option>Notebooks</option><option>Otro</option></select></label>
+        <label class="field sell-wide">Marca y modelo<input name="title" maxlength="160" placeholder="Ej: ASUS Dual RTX 3070 8GB" required></label>
+        <label class="field">Cantidad (unidades iguales)<input name="qty" type="number" inputmode="numeric" min="1" max="100" value="1" required></label>
+        <label class="field">Precio por unidad ($)<input name="unit_price" inputmode="numeric" placeholder="Ej: 350.000" required></label>
+        <label class="field">Estado<select name="condition">
+          <option value="nuevo">Nuevo (sin uso)</option><option value="como_nuevo">Como nuevo</option><option value="usado" selected>Usado, funciona bien</option>
+          <option value="con_detalles">Usado, con detalles</option><option value="para_reparar">Para reparar / no funciona</option></select></label>
+        <label class="field sell-wide">Detalles de este artículo<textarea name="details" rows="2" maxlength="2000" placeholder="Ej: con caja, 1 año de uso, nunca se usó para minería, temperaturas, garantía, algún detalle estético…"></textarea></label>
+      </div>
+      <p class="sell-sub"></p>
+    </fieldset>
+  </template>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/vendor/supabase-js-2.117.2.min.js"></script>
+  <script src="assets/js/backend.js"></script>
+  <script src="assets/js/vender.js"></script>
+</body>
+</html>

@@ -1539,7 +1539,7 @@
       if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.hash === "#" + en.target.id));
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
-  navLinks.forEach((a) => { const s = document.querySelector(a.hash); if (s) spy.observe(s); });
+  navLinks.forEach((a) => { const s = a.hash && document.querySelector(a.hash); if (s) spy.observe(s); });
 
   /* ---------- Carrusel principal ---------- */
   const track = $("heroTrack");
