@@ -1534,12 +1534,19 @@
 
   // Link activo según la sección visible
   const navLinks = [...document.querySelectorAll(".nav a")];
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.hash === "#" + en.target.id));
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  navLinks.forEach((a) => { const s = a.hash && document.querySelector(a.hash); if (s) spy.observe(s); });
+  // Se marca la última sección cuyo comienzo ya pasó la línea del 40% de la pantalla (así las secciones cortas,
+  // como Marcas, también se marcan al pasar). Al llegar al final de la página se marca la última (Contacto).
+  const spied = navLinks.map((a) => [a, a.hash && document.querySelector(a.hash)]).filter(([, s]) => s);
+  let spyRaf = 0;
+  const spy = () => {
+    spyRaf = 0;
+    const line = innerHeight * 0.4, atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let cur = spied[0];
+    for (const it of spied) if (it[1].getBoundingClientRect().top <= line) cur = it;
+    if (atEnd) cur = spied[spied.length - 1];
+    navLinks.forEach((a) => a.classList.toggle("active", a === cur[0]));
+  };
+  if (spied.length) { addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true }); addEventListener("resize", spy); spy(); }
 
   /* ---------- Carrusel principal ---------- */
   const track = $("heroTrack");
