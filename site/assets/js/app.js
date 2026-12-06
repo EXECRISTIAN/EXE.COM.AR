@@ -31,6 +31,10 @@
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const waLink = (text) => `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(text)}`;
 
+  // Inicio y Productos son páginas separadas (index.html / productos.html) con el mismo código.
+  // En el inicio no hay catálogo: los links a productos (categorías, marcas, banners) llevan a productos.html.
+  const CATALOG = !document.getElementById("catalogStub");
+  const PRODUCTS_PAGE = document.body.dataset.page === "productos";
   let products = [];
   let filter = "Todos";
   let query = "";
@@ -38,7 +42,7 @@
   // Grilla: se muestran de a pocos con "Ver más". En "Destacados" van primero los 10 con más interés
   // (clics, agregados al carrito y búsquedas de los últimos 60 días, calculado por la base: popular_products).
   // Se muestra 1 fila completa (4 en compu, 2 en celular) y desde la 2.ª asoma difuminada; "Ver todo" muestra el resto.
-  const FIRST_ROWS = 1;
+  const FIRST_ROWS = PRODUCTS_PAGE ? Infinity : 1;   // en la página de Productos se ven todos
   const MIN_SHOWN = 6;   // como mínimo 6 productos completos antes de "Ver todo" (en celular: 3 filas de 2)
   let rows = FIRST_ROWS, gridKey = "", popular = [];
   const gridCols = () => { const g = $("productGrid"); return Math.max(1, (getComputedStyle(g).gridTemplateColumns || "").split(" ").filter(Boolean).length); };
@@ -151,6 +155,7 @@
     [/monitor/i, "monitor"], [/disco|ssd|almacen/i, "almacen"], [/perif|teclado|mouse|auricular/i, "perif"]];
   const catIcon = (c) => { const m = CAT_MATCH.find(([re]) => re.test(c)); return m ? `<svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICONS[m[1]]}</svg>` : ""; };
   function renderFilters() {
+    if (!CATALOG) return;
     const cats = ["Todos", ...new Set(products.map((p) => p.category).filter(Boolean))];
     $("filters").innerHTML = cats
       .map((c) => `<button class="chip${c === filter ? " active" : ""}" data-cat="${esc(c)}">${catIcon(c)}${esc(c)}</button>`)
@@ -276,6 +281,7 @@
     const t = $("relTrack"); t.scrollBy({ left: Number(b.dataset.relStep) * t.clientWidth * 0.9, behavior: "smooth" });
   });
   function renderProducts() {
+    if (!CATALOG) return;
     const q = query.toLowerCase();
     // Todos los filtros menos la categoría (sirve también para contar cuántos productos hay en cada categoría)
     const rest = products.filter(
@@ -429,6 +435,7 @@
   // Links desde otras páginas (ej. la 404): #buscar/<texto> filtra el catálogo y #carrito abre el pedido.
   function routeSearch() {
     const m = location.hash.match(/^#buscar\/(.*)$/);
+    if (m && !CATALOG) { location.replace("productos.html" + location.hash); return; }
     if (m) {
       query = decodeURIComponent(m[1]).trim(); $("search").value = query; renderProducts();
       history.replaceState(null, "", location.pathname + location.search + "#productos");
@@ -1231,6 +1238,28 @@
   $("pcOverlay").addEventListener("change", (e) => { if (e.target.matches("[data-pc-sort]")) { pcSort = e.target.value; renderPc(); } });
   document.addEventListener("keydown", (e) => e.key === "Escape" && !$("pcOverlay").hidden && closePc());
 
+  // Productos: filtros que vienen en el link (?cat=, ?marca=, ?ids=, ?q=) desde el inicio o desde otras páginas
+  function applyParams() {
+    if (!CATALOG) return;
+    const u = new URLSearchParams(location.search);
+    const cat = u.get("cat"), marca = u.get("marca"), ids = u.get("ids"), q = u.get("q");
+    if (cat && products.some((p) => p.category === cat)) { filter = cat; renderFilters(); renderProducts(); }
+    if (q) { query = q.trim().slice(0, 80); $("search").value = query; renderProducts(); }
+    if (ids) { fp.ids = new Set(ids.split(",").filter(Boolean)); updateFilters(); }
+    if (marca) showBrand(marca);
+  }
+  // Inicio: cualquier link "a productos" (categoría, marca, selección o el genérico) abre la página de Productos
+  if (!CATALOG) document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href="#productos"], a[data-filter], a[data-brand-tag], a[data-dz-ids], button[data-brand-tag]');
+    if (!a || e.defaultPrevented) return;
+    const u = new URLSearchParams();
+    if (a.dataset.filter) u.set("cat", a.dataset.filter);
+    if (a.dataset.brandTag) u.set("marca", a.dataset.brandTag);
+    if (a.dataset.dzIds) u.set("ids", a.dataset.dzIds);
+    e.preventDefault(); e.stopImmediatePropagation();
+    location.href = "productos.html" + (u.toString() ? "?" + u : "");
+  }, true);
+
   /* ---------- Eventos ---------- */
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a[data-filter]");
@@ -1541,10 +1570,11 @@
   const spy = () => {
     spyRaf = 0;
     const line = innerHeight * 0.4, atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    let cur = spied[0];
+    let cur = PRODUCTS_PAGE ? null : spied[0];
     for (const it of spied) if (it[1].getBoundingClientRect().top <= line) cur = it;
     if (atEnd) cur = spied[spied.length - 1];
-    navLinks.forEach((a) => a.classList.toggle("active", a === cur[0]));
+    // Links a otra página: "Productos" queda marcado en su página mientras no se esté en una sección (ej. Contacto)
+    navLinks.forEach((a) => a.classList.toggle("active", cur ? a === cur[0] : a.classList.contains("nav-here")));
   };
   if (spied.length) { addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true }); addEventListener("resize", spy); spy(); }
 
@@ -1682,7 +1712,7 @@
     },
     catalogo(el, d) {
       const h = el.querySelector(".section-head"); if (!h) return;
-      if (d.title) h.querySelector("h2").textContent = d.title;
+      if (d.title && !PRODUCTS_PAGE && h.querySelector("h2")) h.querySelector("h2").textContent = d.title;
       // Texto del catálogo: se muestra u oculta y se ubica desde el panel (Página web → Catálogo de productos)
       const p = $("catalogText"); if (!p) return;
       if (d.text !== undefined) p.textContent = d.text;
@@ -1790,7 +1820,7 @@
     document.querySelectorAll("[data-block-cms]").forEach((el) => el.remove());
     blocks.sort((a, b) => a.position - b.position).forEach((b) => {
       let el = document.querySelector(`[data-block="${CSS.escape(b.id)}"]`);
-      if (!el && creators[b.type]) {
+      if (!el && creators[b.type] && !PRODUCTS_PAGE) {
         el = document.createElement("section");
         el.className = b.type === "aviso" ? "cms-aviso-wrap" : "cms-block"; el.dataset.block = b.id; el.dataset.blockCms = "";
         el.innerHTML = creators[b.type](b.data || {});
@@ -1958,7 +1988,7 @@
   const popularReady = loadPopular();
   Promise.all([loadDb().catch(loadJson), gradesReady, popularReady.then((ids) => { popular = ids; })]).then(([data]) => data)
     // Los productos sin precio cargado no se muestran en la tienda (siguen en el panel; aparecen solos al ponerles precio)
-    .then((data) => { products = data.filter((p) => Number(p.price) > 0); renderFilters(); renderBrandOptions(); renderProducts(); renderCart(); routeProduct(); routeBudget(); routeSearch(); routePc(); paintZones(); try { structuredData(); } catch (e) { /* no afecta la tienda */ } })
+    .then((data) => { products = data.filter((p) => Number(p.price) > 0); renderFilters(); renderBrandOptions(); renderProducts(); renderCart(); applyParams(); routeProduct(); routeBudget(); routeSearch(); routePc(); paintZones(); try { structuredData(); } catch (e) { /* no afecta la tienda */ } })
     .catch(() => { $("productGrid").innerHTML = `<p class="empty-state">No se pudieron cargar los productos.</p>`; });
 })();
 

@@ -16,6 +16,12 @@ site/data/products.json. Solo datos públicos: los mismos que muestra la tienda.
 """
 import html, json, re, shutil, sys, urllib.parse, urllib.request
 from pathlib import Path
+from urllib.parse import quote
+
+
+def catq(p):
+    """Categoría del producto lista para un link (?cat=…)"""
+    return quote(p.get("category") or "")
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -146,7 +152,7 @@ def page(p, wa):
                         "seller": {"@type": "Organization", "name": "EXE"}}
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Inicio", "item": BASE}] + (
-        [{"@type": "ListItem", "position": 2, "name": p["category"], "item": f"{BASE}#productos"}] if p.get("category") else []) + [
+        [{"@type": "ListItem", "position": 2, "name": p["category"], "item": f"{BASE}productos.html?cat={catq(p)}"}] if p.get("category") else []) + [
         {"@type": "ListItem", "position": 3 if p.get("category") else 2, "name": p["name"], "item": url}]}
     jl = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     wa_msg = urllib.parse.quote(f"Hola EXE! Me interesa: {p['name']} ({url})")
@@ -212,10 +218,10 @@ def page(p, wa):
 <body>
   <header class="site-header"><div class="pp-top">
     <a href="../../" class="logo" aria-label="EXE inicio"><img class="logo-light" src="../../assets/img/logo.png" alt="EXE" width="106" height="55"><img class="logo-dark" src="../../assets/img/logo-oscuro.png" alt="EXE" width="106" height="55"></a>
-    <a class="btn btn-outline" href="../../#productos">Ver toda la tienda</a>
+    <a class="btn btn-outline" href="../../productos.html">Ver todos los productos</a>
   </div></header>
   <main class="pp">
-    <nav class="pp-crumbs" aria-label="Ruta"><a href="../../">Inicio</a> › {f'<a href="../../#productos">{e(p["category"])}</a> › ' if p.get("category") else ""}{e(p["name"])}</nav>
+    <nav class="pp-crumbs" aria-label="Ruta"><a href="../../">Inicio</a> › {f'<a href="../../productos.html?cat={catq(p)}">{e(p["category"])}</a> › ' if p.get("category") else ""}{e(p["name"])}</nav>
     <div class="pp-grid">
       <div class="pp-gal">{gallery}</div>
       <div>
@@ -250,6 +256,7 @@ def page(p, wa):
 def sitemap(products):
     """sitemap.xml: la portada y una página por producto (Google no lee lo que va después del #)"""
     urls = [f"  <url><loc>{BASE}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+            f"  <url><loc>{BASE}productos.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
             f"  <url><loc>{BASE}vender.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"]
     for p in products:
         lm = (p.get("updated_at") or "")[:10]

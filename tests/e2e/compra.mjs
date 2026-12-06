@@ -33,7 +33,7 @@ try {
     page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
     ctx.on("page", (p) => { const u = p.url(); if (/wa\.me/.test(u)) waUrl = u; p.on("framenavigated", (f) => { if (/wa\.me/.test(f.url())) waUrl = f.url(); }); });
     waUrl = null;
-    await page.goto(`${base}/index.html?demo=1`, { waitUntil: "load" });
+    await page.goto(`${base}/productos.html?demo=1`, { waitUntil: "load" });
     await page.waitForSelector("#productGrid .card [data-add]:not([disabled])", { timeout: 20000 });
     const cards = await page.locator("#productGrid > .card:not([data-peek])").count();
     if (cards < 1) fail(`${name}: no se ven productos`);

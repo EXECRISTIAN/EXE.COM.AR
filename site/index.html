@@ -41,7 +41,7 @@
       <a href="#inicio" class="logo" aria-label="EXE inicio"><img class="logo-light" src="assets/img/logo.png" alt="EXE" width="106" height="55"><img class="logo-dark" src="assets/img/logo-oscuro.png" alt="EXE" width="106" height="55"></a>
       <nav class="nav" id="nav">
         <a href="#inicio" class="active">Inicio</a>
-        <a href="#productos">Productos</a>
+        <a href="productos.html">Productos</a>
         <a href="#armador">Armá tu PC</a>
         <a href="#marcas">Marcas</a>
         <a href="#contacto">Contacto</a>
@@ -84,32 +84,26 @@
         <picture>
           <img src="assets/img/categoria-01.webp" srcset="assets/img/categoria-01-528.webp 528w, assets/img/categoria-01-800.webp 800w, assets/img/categoria-01.webp 1056w" sizes="(max-width: 767px) 100vw, 33vw" alt="Serie ASUS GeForce RTX 4060: poderosas, frías, silenciosas" width="1056" height="1110" loading="lazy">
         </picture>
-        <a href="#productos" data-filter="Placas de video" class="btn btn-banner">Placas de video</a>
+        <a href="productos.html?cat=Placas%20de%20video" data-filter="Placas de video" class="btn btn-banner">Placas de video</a>
       </article>
       <article class="brand-card reveal" style="--d:.12s;--pos:50% 48%">
         <picture>
           <img src="assets/img/categoria-02.webp" srcset="assets/img/categoria-02-528.webp 528w, assets/img/categoria-02-800.webp 800w, assets/img/categoria-02.webp 1056w" sizes="(max-width: 767px) 100vw, 33vw" alt="Monitores next-gen, listos para la batalla" width="1056" height="1110" loading="lazy">
         </picture>
-        <a href="#productos" data-filter="Monitores" class="btn btn-banner">Monitores</a>
+        <a href="productos.html?cat=Monitores" data-filter="Monitores" class="btn btn-banner">Monitores</a>
       </article>
       <article class="brand-card reveal" style="--d:.24s;--pos:54% 60%">
         <picture>
           <img src="assets/img/categoria-03.webp" srcset="assets/img/categoria-03-528.webp 528w, assets/img/categoria-03-800.webp 800w, assets/img/categoria-03.webp 1056w" sizes="(max-width: 767px) 100vw, 33vw" alt="BIOS listo para procesadores AMD Ryzen serie 8000" width="1056" height="1110" loading="lazy">
         </picture>
-        <a href="#productos" data-filter="Motherboards" class="btn btn-banner">Motherboards</a>
+        <a href="productos.html?cat=Motherboards" data-filter="Motherboards" class="btn btn-banner">Motherboards</a>
       </article>
     </section>
 
-    <!-- ===== Catálogo ===== -->
-    <section class="section" id="productos" data-block="catalogo">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2>Productos destacados</h2>
-          <span class="divider"></span>
-          <p id="catalogText" hidden></p>
-        </div>
-        <div class="catalog-tools reveal">
-          <input class="search" id="search" type="search" placeholder="Buscar producto o marca…" aria-label="Buscar">
+    <!-- Piezas del catálogo que usa el código compartido: en el inicio quedan ocultas y vacías -->
+    <div id="catalogStub" hidden>
+      <div class="catalog-tools reveal">
+          <input class="search" id="search" tabindex="-1" type="search" placeholder="Buscar producto o marca…" aria-label="Buscar">
           <div class="tool-btns">
             <a class="tool-btn tool-pc" href="#armador">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
@@ -152,12 +146,10 @@
         <div class="grid" id="productGrid"></div>
         <section class="related-row" id="relatedRow" aria-label="Productos relacionados" hidden></section>
       </div>
-    </section>
-
     <!-- ===== Banner ancho (desactivable desde el panel → Página web) ===== -->
     <section class="brands brands-banner" data-block="banner-ancho" hidden>
       <div class="container">
-        <a href="#productos" data-filter="Motherboards" class="wide-banner reveal zoom" aria-label="Motherboards ASUS series 500 y 400">
+        <a href="productos.html?cat=Motherboards" data-filter="Motherboards" class="wide-banner reveal zoom" aria-label="Motherboards ASUS series 500 y 400">
           <span class="shine"></span>
         </a>
       </div>
@@ -214,7 +206,7 @@
         </div>
         <div>
           <h2 class="footer-title">Tienda</h2>
-          <ul><li><a href="#productos">Productos</a></li><li><a href="#marcas">Marcas</a></li><li><a href="cuenta.html">Mi cuenta</a></li><li><a href="vender.html">Vendé o permutá tu hardware</a></li></ul>
+          <ul><li><a href="productos.html">Productos</a></li><li><a href="#marcas">Marcas</a></li><li><a href="cuenta.html">Mi cuenta</a></li><li><a href="vender.html">Vendé tu hardware</a></li></ul>
         </div>
         <div>
           <h2 class="footer-title">Contacto</h2>

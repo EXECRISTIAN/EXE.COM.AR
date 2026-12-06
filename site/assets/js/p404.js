@@ -23,7 +23,7 @@
   $("e404Search").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = $("e404Q").value.trim();
-    location.href = q ? `${base}#buscar/${encodeURIComponent(q)}` : `${base}#productos`;
+    location.href = q ? `${base}productos.html#buscar/${encodeURIComponent(q)}` : `${base}productos.html`;
   });
 
   // Barra superior y pie
