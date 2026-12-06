@@ -10,7 +10,7 @@
   const money = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
 
   const DEMO = {
-    perms: new Set(["site.edit", "dashboard.access", "orders.read", "orders.update_status", "orders.create", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "roles.manage", "emails.manage", "shipping.manage", "promos.manage", "analytics.read", "finance.manage", "integrations.manage", "offers.manage"]),
+    perms: new Set(["site.edit", "dashboard.access", "orders.read", "orders.update_status", "orders.create", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "roles.manage", "emails.manage", "shipping.manage", "promos.manage", "analytics.read", "finance.manage", "integrations.manage", "offers.manage", "changes.approve", "changes.view"]),
     orders: [
       { id: 1042, created_at: "2026-09-20", customer: "Juan Pérez", status: "paid", total: 452000, carrier: "andreani", tracking_number: "360000012345670", label_url: "#" },
       { id: 1043, created_at: "2026-09-22", customer: "Ana Gómez", status: "pending", total: 98000 },
@@ -63,7 +63,11 @@
     // Verificación en dos pasos: obligatoria para el panel (sin ella la base no da ningún permiso)
     if (!(await mfaGate())) return;
     await loadInteg();
+    // Supermoderador: sus cambios se convierten en pedidos para aprobar (admin-aprobaciones.js)
+    const { data: needs } = await be.sb.rpc("my_needs_approval").then((r) => r, () => ({ data: false }));
+    if (needs === true && window.EXE_APPROVALS) { window.EXE_ADMIN.proposer = true; await window.EXE_APPROVALS.install(); }
     open(user.email);
+    window.EXE_APPROVALS?.badge();
   }
 
   async function mfaGate() {
