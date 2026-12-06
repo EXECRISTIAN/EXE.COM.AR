@@ -1091,3 +1091,13 @@ body:has(#pcOverlay.show) .wa-float { display: none; }
 .mc-order footer { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; font-size: .92rem; }
 /* Texto del catálogo ubicado debajo de los productos (Panel → Página web) */
 .catalog-note { text-align: center; color: var(--muted); max-width: 65ch; margin: 28px auto 0; }
+
+/* ---------- Inicio → "Ver productos" (el catálogo está en productos.html) ---------- */
+.home-cta { padding: 40px 0 56px; }
+.home-cta-card p { max-width: 560px; margin: 0 auto 26px; }
+.grid-more.home-cta-go { margin-top: 0; }
+@media (max-width: 767px) { .home-cta { padding: 22px 0 36px; } }
+/* ---------- Página de Productos ---------- */
+.products-page { padding-top: 44px; }
+.products-page .section-head h1 { color: var(--heading); font-weight: 500; font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0; }
+@media (max-width: 767px) { .products-page { padding-top: 26px; } }
