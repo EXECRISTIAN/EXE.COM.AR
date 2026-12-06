@@ -1097,3 +1097,17 @@ body:has(#pcOverlay.show) .wa-float { display: none; }
 .products-page { padding-top: 44px; }
 .products-page .section-head h1 { color: var(--heading); font-weight: 500; font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0; }
 @media (max-width: 767px) { .products-page { padding-top: 26px; } }
+/* Inicio más compacto: menos aire entre secciones y dentro de la tarjeta de contacto */
+.socials:empty { display: none; }
+.contact-card { padding: 40px 30px; }
+.section.contact { padding-bottom: 56px; }
+.site-footer { padding-top: 40px; }
+@media (max-width: 767px) {
+  .brand-banners { padding-bottom: 6px; }
+  .brands.brands-logos { padding-top: 8px; }
+  .section.contact { padding-top: 16px; padding-bottom: 28px; }
+  .contact-card { padding: 28px 18px; }
+  .contact-card .divider { margin-bottom: 14px; }
+  .site-footer { padding-top: 30px; }
+}
+@media (min-width: 768px) { .brand-banners { padding-top: 28px; padding-bottom: 28px; } }
