@@ -1111,3 +1111,54 @@ body:has(#pcOverlay.show) .wa-float { display: none; }
   .site-footer { padding-top: 30px; }
 }
 @media (min-width: 768px) { .brand-banners { padding-top: 28px; padding-bottom: 28px; } }
+
+/* =====================================================================
+   Ajustes por tamaño de pantalla (inicio y pie). Cada rango tiene su motivo:
+   · Celular (≤ 767 px): todo a lo ancho y apilado desperdiciaba pantalla → categorías en una fila de 3,
+     logos y pie más bajos. Lo importante (carrusel, categorías y contacto) entra en ~1,5 pantallas.
+   · Celular chico (≤ 360 px): mismas filas, textos un poco menores para que nada se corte.
+   · Tablet (768–1023 px): 3 categorías en fila, más bajas que en compu (la pantalla es más angosta).
+   · Compu (1024–1599 px): diseño original.
+   · Pantalla grande (≥ 1600 px): categorías más anchas para no dejar bandas vacías a los costados.
+   ===================================================================== */
+@media (max-width: 767px) {
+  .brand-banners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 12px 4px; }
+  .brand-card { width: auto; aspect-ratio: 3 / 4; margin: 0; padding: 6px; border-radius: 14px; align-self: stretch; }
+  .brand-card img { object-position: var(--pos, 50% 50%); }
+  .brand-card .btn-banner { width: 100%; min-width: 0; padding: 7px 4px; font-size: .78rem; line-height: 1.2; border-radius: 8px; border-width: 1px; white-space: normal; }
+  .brands.brands-logos { padding: 4px 0; }
+  .logos-track img { width: 28vw; padding: 6px 10px; }
+  .section.contact { padding: 12px 0 22px; }
+  .contact-card { padding: 22px 16px; border-radius: 12px; }
+  .contact-card h2 { font-size: 1.3rem; margin-bottom: .35em; }
+  .contact-card p { font-size: .95rem; margin-bottom: 14px; }
+  .site-footer { padding: 24px 0 16px; font-size: .9rem; }
+  .site-footer .logo img { height: 34px; }
+  .footer-grid { gap: 14px 16px; }
+  .footer-grid > :first-child p { margin-top: 6px !important; font-size: .85rem; }
+  .site-footer .footer-title { margin-bottom: 8px; }
+  .copy { margin-top: 18px; padding-top: 12px; gap: 10px; padding-bottom: 72px; }   /* 72 px: lugar del botón flotante de WhatsApp */
+  .prefs { gap: 10px 16px; }
+}
+@media (max-width: 360px) {
+  .brand-banners { gap: 6px; padding-inline: 8px; }
+  .brand-card .btn-banner { font-size: .7rem; padding: 6px 2px; }
+  .contact-card h2 { font-size: 1.15rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .brand-banners { padding: 18px 14px; gap: 0; }
+  .brand-card { aspect-ratio: 4 / 5; margin: 6px; padding: 14px; }
+  .brand-card .btn-banner { font-size: .95rem; padding: 10px 16px; }
+  .brands { padding: 20px 0 10px; }
+  .logos-track img { width: 22vw; }
+  .section.contact { padding: 20px 0 40px; }
+}
+@media (min-width: 1600px) {
+  .brand-banners { max-width: 1480px; }
+  .contact-card { max-width: 860px; }
+}
+/* Tablet: el menú entra en una línea (sin cortar "Armá tu PC" ni "Vendé tu hardware") */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .nav { gap: 16px; }
+  .nav a { white-space: nowrap; font-size: .88rem; }
+}
