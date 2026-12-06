@@ -561,7 +561,8 @@ html[data-wa-float="off"] .wa-float { display: none; }
   .wide-banner { min-height: 240px; }
   .features { margin-top: 30px; }
   .feature { width: 100%; padding: 30px; }
-  .footer-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+  .footer-grid > :first-child { grid-column: 1 / -1; }   /* logo arriba; Tienda y Contacto lado a lado */
   .section { padding: 50px 0; }
   #productos { padding-top: 22px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1092,11 +1093,6 @@ body:has(#pcOverlay.show) .wa-float { display: none; }
 /* Texto del catálogo ubicado debajo de los productos (Panel → Página web) */
 .catalog-note { text-align: center; color: var(--muted); max-width: 65ch; margin: 28px auto 0; }
 
-/* ---------- Inicio → "Ver productos" (el catálogo está en productos.html) ---------- */
-.home-cta { padding: 40px 0 56px; }
-.home-cta-card p { max-width: 560px; margin: 0 auto 26px; }
-.grid-more.home-cta-go { margin-top: 0; }
-@media (max-width: 767px) { .home-cta { padding: 22px 0 36px; } }
 /* ---------- Página de Productos ---------- */
 .products-page { padding-top: 44px; }
 .products-page .section-head h1 { color: var(--heading); font-weight: 500; font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0; }
