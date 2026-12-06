@@ -686,3 +686,19 @@ a.kpi-link:hover, a.kpi-link:focus-visible { transform: translateY(-2px); outlin
 .pill.of-st-aceptada { background: #d4f2de; color: #146b34; }
 .pill.of-st-rechazada { background: #f8d7d7; color: #8f1d1d; }
 .pill.of-st-cerrada { background: #e6e6e6; color: #444; }
+
+/* ---------- Aprobaciones (pedidos de cambio de supermoderadores) ---------- */
+.ap-sum { white-space: pre-wrap; word-break: break-word; background: color-mix(in srgb, var(--surface) 90%, var(--c6)); border: 1px solid var(--c6); border-radius: 8px; padding: 10px 12px; margin: 6px 0 0; font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--c2); max-height: 260px; overflow: auto; }
+.ap-card { display: grid; gap: 10px; margin-bottom: 16px; }
+.ap-card p { margin: 0; }
+.ap-diff tr.ap-chg td { background: color-mix(in srgb, #f59e0b 14%, transparent); }
+.ap-dialog { width: min(620px, 94vw); }
+.ap-dialog form { display: grid; gap: 12px; }
+.ap-dialog textarea { width: 100%; }
+.ap-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.ap-badge { margin-left: 6px; background: #ea580c; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: .72rem; font-weight: 700; }
+.ap-banner { margin: 0 0 14px; }
+.ap-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: var(--inverse-bg, #111); color: var(--inverse-fg, #fff); padding: 12px 18px; border-radius: 8px; z-index: 100; transition: transform .35s; max-width: 92vw; }
+.ap-toast.in { transform: translate(-50%, 0); }
+.pill.ap-st-pending { background: #fde7c7; color: #8a4b00; } .pill.ap-st-approved { background: #d4f2de; color: #146b34; }
+.pill.ap-st-rejected, .pill.ap-st-failed { background: #f8d7d7; color: #8f1d1d; } .pill.ap-st-cancelled { background: #e6e6e6; color: #444; }
