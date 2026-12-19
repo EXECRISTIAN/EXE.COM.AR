@@ -1738,7 +1738,8 @@
       d.items.forEach((it, i) => { const f = feats[i]; if (!f) return; f.querySelector("h3").textContent = it.title || ""; f.querySelector("p").textContent = it.text || ""; });
       feats.forEach((f, i) => (f.hidden = i >= d.items.length));
     },
-    logos() {},
+    // Botón "Marcas" del menú: oculto salvo que se active en el panel (Página web → Carrusel de logos de marcas)
+    logos(el, d) { document.querySelectorAll("[data-nav-marcas]").forEach((x) => (x.hidden = d.menu_link !== "si")); },
     contacto(el, d) {
       const c = el.querySelector(".contact-card"); if (!c) return;
       if (d.title) c.querySelector("h2").textContent = d.title;
