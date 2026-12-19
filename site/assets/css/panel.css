@@ -15,7 +15,7 @@
 
 /* Panel */
 .admin { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; background: var(--c4); }
-.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 24px 14px; position: sticky; top: 0; height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 24px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; overscroll-behavior: contain; }   /* el menú es largo: se desplaza solo y la versión queda al final, sin superponerse */
 .sidebar .logo { display: block; margin: 0 10px 30px; }
 .sidebar .logo img { height: 48px; }
 .sidebar .logo .logo-light { display: var(--logo-light); }
