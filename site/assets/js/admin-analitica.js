@@ -28,7 +28,7 @@
     ["MZA", "Mendoza", 0, 4], ["SLU", "San Luis", 1, 4], ["BSAS", "Buenos Aires", 3, 4],
     ["NQN", "Neuquén", 0, 5], ["LPA", "La Pampa", 1, 5], ["RNE", "Río Negro", 1, 6], ["CHU", "Chubut", 1, 7], ["SCR", "Santa Cruz", 1, 8], ["TDF", "Tierra del Fuego", 1, 9]];
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(provincia de|pcia\.?|prov\.?)\s*/g, "").trim();
-  const ALIAS = { "capital federal": "CABA", "ciudad autonoma de buenos aires": "CABA", "caba": "CABA", "c.a.b.a.": "CABA", "bs as": "Buenos Aires", "bs. as.": "Buenos Aires", "buenos aires": "Buenos Aires", "tierra del fuego": "Tierra del Fuego", "santiago del estero": "Santiago del Estero" };
+  const ALIAS = { "buenos aires f.d.": "CABA", "buenos aires fd": "CABA", "federal district": "CABA", "capital federal": "CABA", "ciudad autonoma de buenos aires": "CABA", "caba": "CABA", "c.a.b.a.": "CABA", "bs as": "Buenos Aires", "bs. as.": "Buenos Aires", "buenos aires": "Buenos Aires", "tierra del fuego": "Tierra del Fuego", "santiago del estero": "Santiago del Estero" };
   const provName = (s) => { const n = norm(s); return ALIAS[n] || (PROVS.find((p) => norm(p[1]) === n) || [])[1] || null; };
 
   function demo() {
@@ -44,6 +44,10 @@
       campaigns: [{ c: "historia-ig", n: 22 }, { c: "ml-perfil", n: 9 }],
       products: (A.DEMO.products || []).map((p, i) => ({ id: p.id, name: p.name, image: null, views: 800 - i * 200, adds: 70 - i * 20 })),
       searches: [{ q: "rtx 3060", n: 41, people: 33, found: true }, { q: "fuente 650w", n: 27, people: 22, found: true }, { q: "ryzen 5 5600", n: 19, people: 17, found: false }, { q: "notebook", n: 12, people: 11, found: false }],
+      geo: { regions: [{ name: "Buenos Aires", people: 412, views: 980 }, { name: "Buenos Aires F.D.", people: 301, views: 702 }, { name: "Cordoba", people: 120, views: 260 }, { name: "Santa Fe", people: 96, views: 210 }, { name: "Mendoza", people: 41, views: 77 }],
+        cities: [{ name: "Buenos Aires", region: "Buenos Aires F.D.", people: 301 }, { name: "La Plata", region: "Buenos Aires", people: 88 }, { name: "Córdoba", region: "Cordoba", people: 97 }, { name: "Rosario", region: "Santa Fe", people: 70 }, { name: "Quilmes", region: "Buenos Aires", people: 41 }],
+        countries: [{ code: "AR", people: 970 }, { code: "UY", people: 12 }, { code: "US", people: 9 }],
+        products: (A.DEMO.products || []).flatMap((p, i) => [{ id: p.id, name: p.name, region: "Buenos Aires", people: 60 - i * 9 }, { id: p.id, name: p.name, region: "Cordoba", people: 20 - i * 4 }]), without: 14 },
       provinces: { "Buenos Aires": 128, CABA: 96, "Córdoba": 41, "Santa Fe": 38, Mendoza: 14, "Entre Ríos": 12, "Tucumán": 11, Salta: 9, "Neuquén": 9, Corrientes: 7, Misiones: 6, "Río Negro": 6 },
     };
   }
@@ -56,6 +60,8 @@
     else {
       const [a, b] = await Promise.all([sb().rpc("analytics_summary", { p_from: f, p_to: t }), sb().rpc("search_summary", { p_from: f, p_to: t })]);
       if (a.error) throw a.error; r = a.data; r.searches = b.error ? null : b.data || [];
+      const g = await sb().rpc("geo_summary", { p_from: f, p_to: t }).then((x) => x, () => ({ error: true }));
+      r.geo = g.error ? null : g.data;
     }
     const k = r.kpis || {};
     const delta = (a, b) => { if (!b) return `<span class="vt-delta">sin datos para comparar</span>`; const v = Math.round(((a - b) / b) * 100); return `<span class="vt-delta ${v >= 0 ? "up" : "down"}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v)}% vs período anterior</span>`; };
@@ -97,6 +103,26 @@
       : `<div class="an-search">${srch.slice(0, 100).map((x, i) => `<div class="an-sq"><span class="an-sq-n">${i + 1}</span><span class="an-sq-q"><a href="../#buscar/${encodeURIComponent(x.q)}" target="_blank" rel="noopener">${esc(x.q)}</a>${x.found ? "" : ' <span class="pill pending" title="Ningún producto activo coincide: es demanda que hoy no cubrís">sin resultados</span>'}</span><i><b style="width:${Math.round((x.n / smaxQ) * 100)}%"></b></i><strong title="${x.people} persona${x.people === 1 ? "" : "s"}">${fmt(x.n)}</strong></div>`).join("")}</div>
         ${srch.length > 100 ? `<p class="ed-hint">Se muestran las 100 más buscadas de ${srch.length}.</p>` : ""}`;
 
+    // Desde dónde MIRAN (ubicación aproximada de cada visita, por Cloudflare)
+    function geoPanel() {
+      const G = r.geo;
+      if (!G) return `<div class="panel"><h3>📍 Desde dónde miran</h3><p class="ed-hint">Todavía no está activo: falta aplicar en la base la actualización de ubicación (0048).</p></div>`;
+      const rg = {}; (G.regions || []).forEach((x) => { const n = provName(x.name) || x.name; rg[n] = rg[n] || { people: 0, views: 0 }; rg[n].people += x.people; rg[n].views += x.views; });
+      const regs = Object.entries(rg).sort((a, b) => b[1].people - a[1].people), rmax = regs.length ? regs[0][1].people : 1;
+      const cities = (G.cities || []).slice(0, 10), cmax = cities.length ? cities[0].people : 1;
+      const byReg = {}; (G.products || []).forEach((x) => { const n = provName(x.region) || x.region; (byReg[n] = byReg[n] || []).push(x); });
+      const FLAG = { AR: "Argentina", UY: "Uruguay", CL: "Chile", PY: "Paraguay", BO: "Bolivia", BR: "Brasil", US: "Estados Unidos", ES: "España" };
+      const countries = (G.countries || []).map((x) => `${esc(FLAG[x.code] || x.code)} ${fmt(x.people)}`).join(" · ");
+      if (!regs.length) return `<div class="panel"><h3>📍 Desde dónde miran</h3><p class="ed-hint">Todavía no hay visitas con ubicación en este período. Se registran desde el 20/12/2026.</p></div>`;
+      return `<div class="panel an-geo"><h3>📍 Desde dónde miran</h3><p class="ed-hint">Ubicación aproximada de cada visita (provincia y ciudad, la calcula Cloudflare). No se guarda la IP. Personas distintas en el período.</p>
+        <div class="an-geo-cols">
+          <div><h4>Provincias</h4>${regs.slice(0, 10).map(([n, v]) => bar(n, v.people, rmax)).join("")}</div>
+          <div><h4>Ciudades</h4>${cities.length ? cities.map((x) => bar(x.name, x.people, cmax)).join("") : '<p class="ed-hint">Sin datos.</p>'}</div>
+        </div>
+        <h4>Qué productos miran en cada provincia</h4>
+        <div class="an-geo-prod">${regs.slice(0, 6).map(([n]) => `<div><b>${esc(n)}</b><ol>${(byReg[n] || []).slice(0, 3).map((x) => `<li>${esc(x.name || x.id)} <small>(${fmt(x.people)})</small></li>`).join("") || '<li class="ed-hint">Sin vistas de productos</li>'}</ol></div>`).join("")}</div>
+        ${countries ? `<p class="ed-hint">Por país: ${countries}${G.without ? ` · sin ubicación: ${fmt(G.without)}` : ""}</p>` : ""}</div>`;
+    }
     return `<p class="ed-hint" style="margin-top:0">Quién visita la tienda, desde dónde compran, con qué dispositivo y de dónde llegan. Anónimo (sin nombre, IP ni GPS) y sin servicios pagos. No cuenta las visitas del equipo de EXE.</p>
       <div class="vt-bar-top">${Object.entries(PERIODS).map(([key, v]) => `<button type="button" class="vt-chip ${period === key ? "on" : ""}" data-an-period="${key}">${v}</button>`).join("")}</div>
       ${empty ? `<p class="notice info">Todavía no hay datos en este período: la medición arrancó el 13/10/2026. Las visitas aparecen a medida que la gente entra a la tienda.</p>` : ""}
@@ -113,6 +139,7 @@
             <div class="an-leg"><b>${sel ? esc(sel) : "Top provincias"}</b>${sel ? `<p class="ed-hint">${prov[sel] || 0} pedido${prov[sel] === 1 ? "" : "s"} en el período. <button type="button" class="link-btn" data-an-prov="">Ver todas</button></p>`
               : topProv.length ? topProv.map(([n, v]) => bar(n, v, topProv[0][1])).join("") : '<p class="ed-hint">Sin pedidos con provincia todavía.</p>'}
             <div class="an-scale">Menos <i></i> Más</div></div></div></div>
+${geoPanel()}
         <div class="panel"><h3>👀 Visitas por día</h3>
           ${days.length ? `<div class="an-spark">${days.map((x) => `<i style="height:${Math.max(2, Math.round((x.n / dmax) * 100))}%" title="${at(x.d).toLocaleDateString("es-AR")}: ${x.n} visitas"></i>`).join("")}</div>` : '<p class="ed-hint">Sin visitas en el período.</p>'}
           <h3 style="margin-top:18px">🛒 Del vistazo al pedido</h3><p class="ed-hint">Personas que llegaron a cada paso.</p>

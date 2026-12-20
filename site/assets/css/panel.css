@@ -702,3 +702,12 @@ a.kpi-link:hover, a.kpi-link:focus-visible { transform: translateY(-2px); outlin
 .ap-toast.in { transform: translate(-50%, 0); }
 .pill.ap-st-pending { background: #fde7c7; color: #8a4b00; } .pill.ap-st-approved { background: #d4f2de; color: #146b34; }
 .pill.ap-st-rejected, .pill.ap-st-failed { background: #f8d7d7; color: #8f1d1d; } .pill.ap-st-cancelled { background: #e6e6e6; color: #444; }
+
+/* Analítica → Desde dónde miran */
+.an-geo { grid-column: 1 / -1; }
+.an-geo h4 { margin: 14px 0 8px; font-size: .95rem; color: var(--heading); }
+.an-geo-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.an-geo-prod { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 20px; }
+.an-geo-prod ol { margin: 4px 0 0; padding-left: 18px; font-size: .88rem; color: var(--c2); }
+.an-geo-prod small { color: var(--muted); }
+@media (max-width: 700px) { .an-geo-cols { grid-template-columns: 1fr; } }

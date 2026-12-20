@@ -491,11 +491,21 @@
     const first = store("exe-src") || (src ? store("exe-src", src) : null);
     if (camp) store("exe-camp", camp);
     const off = window.parent !== window || !cfg.supabaseUrl || !visitor || /[?&]demo=1/.test(location.search);
+    // Ubicación aproximada (provincia y ciudad), la calcula Cloudflare en exe.com.ar/__geo. No se guarda la IP.
+    const geoReady = off || !/(^|\.)exe\.com\.ar$/.test(location.hostname) ? Promise.resolve({}) : (() => {
+      try { const c = sessionStorage.getItem("exe-geo"); if (c) return Promise.resolve(JSON.parse(c)); } catch (e) { /* nada */ }
+      return fetch("/__geo", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((g) => {
+        const o = { geo_country: g.country || null, geo_region: g.region || null, geo_city: g.city || null };
+        try { sessionStorage.setItem("exe-geo", JSON.stringify(o)); } catch (e) { /* nada */ }
+        return o;
+      }).catch(() => ({}));
+    })();
     let timer;
     function flush() {
       timer = null; if (!q.length || off) return;
       const batch = q.splice(0, 20);
-      staffReady.then((staff) => {
+      Promise.all([staffReady, geoReady]).then(([staff, geo]) => {
+        batch.forEach((ev) => Object.assign(ev, geo));
         if (staff || adminApi) return;   // el equipo de EXE no suma visitas
         fetch(`${cfg.supabaseUrl}/rest/v1/rpc/track`, { method: "POST", keepalive: true,
           headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
