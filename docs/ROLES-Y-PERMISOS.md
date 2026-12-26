@@ -17,6 +17,7 @@ Un **permiso** es una acción concreta (`orders.read`). Un **rol** es un conjunt
 | `users.assign_roles` | Asignar roles |
 | `roles.manage` | Crear/editar roles |
 | `emails.manage` | Editar plantillas de email |
+| `printers.access` | Entrar a las impresoras 3D (funciona solo con el rol administrador) |
 
 ## Roles base
 

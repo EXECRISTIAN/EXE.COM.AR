@@ -10,7 +10,7 @@
   const money = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
 
   const DEMO = {
-    perms: new Set(["site.edit", "dashboard.access", "orders.read", "orders.update_status", "orders.create", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "roles.manage", "emails.manage", "shipping.manage", "promos.manage", "analytics.read", "finance.manage", "integrations.manage", "offers.manage", "changes.approve", "changes.view"]),
+    perms: new Set(["printers.access", "site.edit", "dashboard.access", "orders.read", "orders.update_status", "orders.create", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "roles.manage", "emails.manage", "shipping.manage", "promos.manage", "analytics.read", "finance.manage", "integrations.manage", "offers.manage", "changes.approve", "changes.view"]),
     orders: [
       { id: 1042, created_at: "2026-09-20", customer: "Juan Pérez", status: "paid", total: 452000, carrier: "andreani", tracking_number: "360000012345670", label_url: "#" },
       { id: 1043, created_at: "2026-09-22", customer: "Ana Gómez", status: "pending", total: 98000 },
@@ -30,7 +30,7 @@
       { name: "moderador", perms: ["dashboard.access", "orders.read", "orders.update_status", "products.read", "stock.write"] },
       { name: "suscriptor", perms: [] },
     ],
-    allPerms: ["dashboard.access", "orders.read", "orders.create", "orders.update_status", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "users.assign_roles", "roles.manage", "emails.manage", "shipping.manage"],
+    allPerms: ["printers.access", "dashboard.access", "orders.read", "orders.create", "orders.update_status", "orders.mark_paid", "products.read", "products.write", "stock.write", "users.read", "users.moderate", "users.assign_roles", "roles.manage", "emails.manage", "shipping.manage"],
   };
 
   let perms = new Set();
