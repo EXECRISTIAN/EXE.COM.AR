@@ -5,6 +5,9 @@
   window.EXE_BACKEND = null;
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return;
 
+  // Link de "Olvidé mi contraseña": se anota ANTES de crear el cliente (Supabase borra el #type=recovery de la dirección
+  // al leerlo). Queda marcado en esta pestaña hasta que la persona guarde la contraseña nueva.
+  try { if (/(^#|&)type=recovery(&|$)/.test(location.hash)) sessionStorage.setItem("exe-recovery", "1"); } catch (e) { /* nada */ }
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 
   window.EXE_BACKEND = {
