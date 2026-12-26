@@ -256,17 +256,24 @@
   });
 
   // Al volver desde el email de recuperación Supabase abre una sesión especial: pedimos la contraseña nueva.
+  // Es OBLIGATORIO elegir la contraseña nueva: mientras no la guarde, la cuenta no se puede usar (ni el panel).
+  const recovering = () => { try { return sessionStorage.getItem("exe-recovery") === "1"; } catch (e) { return false; } };
+  const endRecovery = () => { try { sessionStorage.removeItem("exe-recovery"); } catch (e) { /* nada */ } };
   sb.auth.onAuthStateChange((event) => {
     if (event !== "PASSWORD_RECOVERY") return;
-    $("guest").hidden = true; $("logged").hidden = true; $("recovery").hidden = false;
+    try { sessionStorage.setItem("exe-recovery", "1"); } catch (e) { /* nada */ }
+    render();
   });
   $("recoveryForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.updateUser({ password: new FormData(e.target).get("password") });
     const m = $("recoveryMsg"); m.hidden = false;
     if (error) { m.className = "notice error"; m.textContent = authError(error, "No se pudo guardar. Probá con otra contraseña (mínimo 8 caracteres)."); return; }
-    m.className = "notice ok"; m.textContent = "¡Listo! Contraseña guardada.";
-    setTimeout(async () => { $("recovery").hidden = true; if (!(await afterAuth())) render(); }, 1200);
+    // Contraseña nueva = se cierran todas las demás sesiones (otros celulares y computadoras); esta queda abierta
+    await sb.auth.signOut({ scope: "others" }).catch(() => {});
+    endRecovery();
+    m.className = "notice ok"; m.textContent = "¡Listo! Contraseña guardada. Cerramos tu sesión en todos los demás dispositivos.";
+    setTimeout(async () => { $("recovery").hidden = true; if (!(await afterAuth())) render(); }, 1800);
   });
 
   // Pide confirmación antes de cerrar sesión
@@ -290,6 +297,7 @@
   const accMsg = (t, k) => { const m = $("accMsg"); m.hidden = !t; m.className = `notice ${k}`; m.textContent = t || ""; };
   // "Ir a mi cuenta" abre cuenta.html#configuracion (igual para clientes y administradores)
   async function showSettings() {
+    if (recovering() && !$("recovery").hidden) return;   // primero la contraseña nueva
     const on = location.hash === "#configuracion";
     const user = await be.user();
     $("settings").hidden = !(on && user);
@@ -456,6 +464,15 @@
       }
     }
     if (mfaAsking) return;
+    // Vino del link de recuperación: lo único que puede hacer es elegir la contraseña nueva
+    if (recovering()) {
+      if (!user) { endRecovery(); }
+      else {
+        ["guest", "logged", "settings", "mfaStep"].forEach((id) => ($(id).hidden = true));
+        $("recovery").hidden = false; $("recoveryForm").password.focus();
+        return;
+      }
+    }
     if (user && approving()) return approveScreen();
     $("guest").hidden = !!user;
     $("logged").hidden = !user;
