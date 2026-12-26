@@ -85,6 +85,8 @@
     $("me").textContent = who;
     document.querySelectorAll("[data-perm]").forEach((a) => a.setAttribute("aria-disabled", String(!perms.has(a.dataset.perm))));
     window.addEventListener("hashchange", route);
+    // Celular: el botón "☰ sección" abre y cierra el menú
+    $("sideToggle")?.addEventListener("click", () => { const sb = document.querySelector(".sidebar"), on = sb.classList.toggle("open"); $("sideToggle").setAttribute("aria-expanded", String(on)); });
     route();
     watchVerification();
   }
@@ -290,6 +292,7 @@
     const perm = sub ? sub.perm : link && link.dataset.perm;
     if (!views[key] || !link || !perms.has(perm)) return (location.hash = "#resumen");
     document.querySelectorAll(".side-nav a").forEach((a) => a.classList.toggle("active", a === link));
+    if ($("sideCur")) $("sideCur").textContent = link.textContent.trim(); $("app").querySelector(".sidebar")?.classList.remove("open"); $("sideToggle")?.setAttribute("aria-expanded", "false");
     $("viewTitle").textContent = sub ? sub.title(args) : link.textContent.replace(/^\S+\s/, "");
     try { $("view").innerHTML = await views[key](...args.map(decodeURIComponent)); if (views[key].after) views[key].after(...args.map(decodeURIComponent)); labelize(); }
     catch (e) { $("view").innerHTML = `<p class="notice error">${esc(e.message)}</p>`; }
