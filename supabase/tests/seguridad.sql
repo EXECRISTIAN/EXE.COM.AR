@@ -50,6 +50,10 @@ select pg_temp.must_fail($$insert into storage.objects (bucket_id, name) values 
 select pg_temp.must_be_zero('select count(*) from public.admin_list_users()', 'un visitante lista usuarios');   -- sin permiso: error o lista vacía
 select pg_temp.must_fail($$select public.set_order_status(1, 'paid')$$, 'un visitante marca un pedido como pagado');
 select pg_temp.must_fail($$select public._session_alive()$$, 'un visitante llama funciones internas');
+select pg_temp.must_fail($$select public.printer_ticket()$$, 'un visitante pide un pase de impresoras');
+select pg_temp.must_be_zero('select count(*) from printer_sessions', 'un visitante ve sesiones de impresoras');
+select pg_temp.must_be_zero($$select public.printer_check(repeat('a', 64))$$, 'una sesión de impresoras inventada es válida');
+select pg_temp.must_be_zero($$select count(public.printer_redeem(repeat('a', 64)))$$, 'un pase de impresoras inventado sirve');
 do $$ begin if (select count(*) from products) = 0 then raise exception 'REGRESIÓN: el catálogo público no se ve'; end if; end $$;
 update _t set n = n + 1;
 
@@ -66,6 +70,8 @@ select pg_temp.must_fail($$insert into user_roles (user_id, role_id) select (cur
 select pg_temp.must_be_zero('select count(*) from public.admin_list_users()', 'un cliente lista usuarios');   -- sin permiso: error o lista vacía
 select pg_temp.must_fail($$select public.set_order_status(1, 'paid')$$, 'un cliente marca un pedido como pagado');
 select pg_temp.must_fail($$select public.admin_create_order('{}'::jsonb, '[]'::jsonb, 0, 1, null)$$, 'un cliente crea pedidos manuales');
+select pg_temp.must_fail($$select public.printer_ticket()$$, 'un cliente pide un pase de impresoras');
+select pg_temp.must_be_zero('select count(*) from printer_tickets', 'un cliente ve pases de impresoras');
 select pg_temp.must_fail($$insert into storage.objects (bucket_id, name) values ('productos', 'x-test.webp')$$, 'un cliente sube fotos');
 
 -- ===== Estructura =====
