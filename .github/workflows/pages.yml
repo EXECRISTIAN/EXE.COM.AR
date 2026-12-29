@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -56,5 +56,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # A veces GitHub no encuentra el paquete recién subido ("No artifacts named github-pages") y la
+      # publicación falla sin que haya nada mal en el sitio. Si pasa, espera un minuto y prueba una vez más.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar antes de reintentar la publicación
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
